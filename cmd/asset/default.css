@@ -1,12 +1,4 @@
-/* CLIENT-SPECIFIC STYLES */
-        
-        body,
-        table,
-        td,
-        a {
-            -webkit-text-size-adjust: 100%;
-            -ms-text-size-adjust: 100%;
-        }
+/* Theme: default. Client resets and image/figure sizing live in base.css, which is added after every theme. */
 
         h1 {
             font-size: 32px; 
@@ -15,51 +7,7 @@
             margin: 48px 0; 
             text-align: center;
         }
-        
-        table,
-        td {
-            mso-table-lspace: 0pt;
-            mso-table-rspace: 0pt;
-        }
-        
-        img {
-            -ms-interpolation-mode: bicubic;
-        }
-        /* RESET STYLES */
-        
-        img {
-            border: 0;
-            height: auto;
-            line-height: 100%;
-            outline: none;
-            text-decoration: none;
-            max-width: 100%;
-        }
-        
-        img.top {
-            width: 100%;
-        }
-        
-        img.bottom {
-            width: 100%;
-        }
-        
-        img.left {
-            max-width: 50%;
-            margin-right: 2%;
-            float: left;
-        }
-        
-        img.right {
-            max-width: 50%;
-            margin-left: 2%;
-            float: right;
-        }
-        
-        table {
-            border-collapse: collapse !important;
-        }
-        
+
         body {
             height: 100% !important;
             margin: 0 !important;

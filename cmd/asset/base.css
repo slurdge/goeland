@@ -1,0 +1,68 @@
+/* Base rules, added after whichever theme is selected (default, sakura, water...).
+   They are not about looks: they keep emails readable in mail clients whatever the theme.
+   The CSS is inlined into style="" attributes before sending, keeping "!important". */
+
+/* CLIENT-SPECIFIC RESETS */
+
+body,
+table,
+td,
+a {
+    -webkit-text-size-adjust: 100%;
+    -ms-text-size-adjust: 100%;
+}
+
+table,
+td {
+    mso-table-lspace: 0pt;
+    mso-table-rspace: 0pt;
+}
+
+table {
+    border-collapse: collapse !important;
+}
+
+/* IMAGES */
+
+img {
+    -ms-interpolation-mode: bicubic;
+    border: 0;
+    line-height: 100%;
+    outline: none;
+    text-decoration: none;
+    /* !important is required: Thunderbird caps images with its own
+       "img[shrinktofit] { max-inline-size: <pane width> !important }", which otherwise
+       wins and lets images grow to the whole message pane instead of the text column. */
+    max-width: 100% !important;
+    height: auto !important;
+}
+
+/* Positions set by the embedimage filter */
+
+img.top,
+img.bottom {
+    width: 100%;
+}
+
+img.left {
+    max-width: 50% !important;
+    margin-right: 2%;
+    float: left;
+}
+
+img.right {
+    max-width: 50% !important;
+    margin-left: 2%;
+    float: right;
+}
+
+/* FIGURES */
+
+figure {
+    margin: 0 0 1em 0;
+}
+
+figure > img {
+    display: block;
+    margin: 0 auto;
+}

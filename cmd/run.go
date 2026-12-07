@@ -34,6 +34,9 @@ const logoAttachmentName = "logo.png"
 //go:embed asset/email.default.html
 var defaultEmailBytes []byte
 
+//go:embed asset/base.css
+var baseCSS string
+
 //go:embed asset/default.css
 var defaultCSS string
 
@@ -180,6 +183,7 @@ func formatHTMLEmail(entry *goeland.Entry, config config.Provider, tpl *template
 	} else if css != "" && css != "default" {
 		log.Warnf("Unknown css : %s, using default...", css)
 	}
+	cssContent = baseCSS + "\n" + cssContent
 	data := struct {
 		EntryTitle    string
 		EntryContent  string
@@ -211,7 +215,9 @@ func formatHTMLEmail(entry *goeland.Entry, config config.Provider, tpl *template
 		log.Errorf("cannot execute email template: %v", err)
 	}
 
-	prem, err := premailer.NewPremailerFromString(output.String(), premailer.NewOptions())
+	// Keep "!important" when inlining: Thunderbird caps images with its own
+	// "img[shrinktofit] { max-inline-size: ... !important }", which beats a plain inline max-width.
+	prem, err := premailer.NewPremailerFromString(output.String(), premailer.NewOptions(premailer.WithKeepBangImportant(true)))
 	if err != nil {
 		log.Errorf("cannot instantiate premailer: %v", err)
 		return output.String()
@@ -385,7 +391,7 @@ func init() {
 	viper.BindPFlag("email.logo", runCmd.Flags().Lookup("logo"))
 	runCmd.Flags().String("footer", "", "Override the default footer")
 	viper.BindPFlag("email.footer", runCmd.Flags().Lookup("footer"))
-	runCmd.Flags().String("css", "default", "Override the embedded CSS (default, pico, sakura, sakura-dark)")
+	runCmd.Flags().String("css", "default", "Override the embedded CSS (default, sakura, sakura-dark, water)")
 	viper.BindPFlag("email.css", runCmd.Flags().Lookup("css"))
 	runCmd.Flags().Bool("unsafe-no-sanitize-filter", false, "Do not sanitize inputs. ⚠ Use at your own risk!")
 	viper.BindPFlag("unsafe-no-sanitize-filter", runCmd.Flags().Lookup("unsafe-no-sanitize-filter"))

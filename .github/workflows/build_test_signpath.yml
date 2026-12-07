@@ -1,7 +1,10 @@
 name: Build for signpath
 
-on: 
+on:
   workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
 
 jobs:
 
@@ -45,6 +48,7 @@ jobs:
 
     - name: Upload artifact for SignPath
       id: upload-unsigned-artifact
+      if: startsWith(github.ref, 'refs/tags/')
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
       with:
         name: windows-unsigned
@@ -52,6 +56,7 @@ jobs:
         if-no-files-found: error
 
     - name: Submit signing request
+      if: startsWith(github.ref, 'refs/tags/')
       uses: signpath/github-action-submit-signing-request@v3
       with:
         api-token: '${{ secrets.SIGNPATH_API_TOKEN }}'
@@ -63,11 +68,13 @@ jobs:
         output-artifact-directory: 'signed'
 
     - name: Replace unsigned exes with signed ones
+      if: startsWith(github.ref, 'refs/tags/')
       run: |
         ls -l signed
         cp -f signed/*.exe build/
 
     - name: Verify signatures
+      if: startsWith(github.ref, 'refs/tags/')
       run: |
         sudo apt-get install -y -qq osslsigncode
         for f in build/*.exe; do

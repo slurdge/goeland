@@ -31,6 +31,10 @@ import (
 
 const logoAttachmentName = "logo.png"
 
+// logoContentID is the Content-ID of the inline logo, referenced as "cid:logo@goeland" in the
+// HTML body. It is fixed (only one logo per message) and uses the RFC 2392 "id@domain" form.
+const logoContentID = "logo@goeland"
+
 //go:embed asset/email.default.html
 var defaultEmailBytes []byte
 
@@ -204,7 +208,7 @@ func formatHTMLEmail(entry *goeland.Entry, config config.Provider, tpl *template
 		IncludeFooter: config.GetBool("email.include-footer"),
 		IncludeLink:   entry.IncludeLink,
 		EntryFooter:   footer,
-		ContentID:     "cid:" + logoAttachmentName,
+		ContentID:     "cid:" + logoContentID,
 		CSS:           cssContent,
 	}
 	if destination == "htmlfile" {
@@ -229,15 +233,18 @@ func formatHTMLEmail(entry *goeland.Entry, config config.Provider, tpl *template
 	}
 	return html
 }
-func inlineImage(e *email.Email, r io.Reader, filename string, c string) (err error) {
+
+// The ID is set explicitly because since go-simple-mail v2.17.0 the body is no longer rewritten to match a generated one.
+func inlineImage(e *email.Email, r io.Reader, filename string, contentID string, c string) (err error) {
 	var buffer bytes.Buffer
 	if _, err = io.Copy(&buffer, r); err != nil {
 		return err
 	}
 	at := &email.File{
-		Name:   filename,
-		Inline: true,
-		Data:   buffer.Bytes(),
+		Name:      filename,
+		ContentID: contentID,
+		Inline:    true,
+		Data:      buffer.Bytes(),
 	}
 	if c != "" {
 		at.MimeType = c
@@ -339,7 +346,7 @@ func run(cmd *cobra.Command, args []string) {
 				message.SetSubject(subject)
 				entry.Title = subject
 				if config.GetBool("email.include-header") {
-					err := inlineImage(message, bytes.NewReader(logoBytes), logoAttachmentName, "image/png")
+					err := inlineImage(message, bytes.NewReader(logoBytes), logoAttachmentName, logoContentID, "image/png")
 					if err != nil {
 						log.Errorf("error attaching logo: %v", err)
 					}

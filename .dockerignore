@@ -1,0 +1,17 @@
+# Keep the build context small and free of local secrets/state.
+.git
+.github
+.vscode
+vendor
+build
+bin
+data
+logos
+test_config
+*.exe
+*.db
+debug.json
+clientid.txt
+config*.toml
+Dockerfile
+.dockerignore

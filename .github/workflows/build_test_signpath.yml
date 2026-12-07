@@ -27,8 +27,13 @@ jobs:
       with:
         python-version-file: .python-version
     
-    - name: Get Go Deps
-      run: go get -v ./...
+    - name: Download & verify Go modules
+      run: |
+        go mod download
+        go mod verify
+
+    - name: Test
+      run: go test ./...
 
     - name: Get version
       id: vars

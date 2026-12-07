@@ -20,12 +20,12 @@ jobs:
     - name: Setup Golang
       uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
       with:
-        go-version: 1.26
+        go-version-file: go.mod
         
     - name: Setup Python
       uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
       with:
-        python-version: 3.11.0
+        python-version-file: .python-version
     
     - name: Get Go Deps
       run: go get -v ./...

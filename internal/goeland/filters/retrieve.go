@@ -5,13 +5,11 @@ import (
 	"net/url"
 
 	"github.com/PuerkitoBio/goquery"
-	"github.com/microcosm-cc/bluemonday"
 	"github.com/slurdge/goeland/internal/goeland"
 	"github.com/slurdge/goeland/internal/goeland/httpget"
+	"github.com/slurdge/goeland/internal/goeland/policy"
 	"github.com/spf13/viper"
 )
-
-var policy *bluemonday.Policy
 
 // Deprecated: use filterRetrieveContent instead
 func filterLeBrief(source *goeland.Source, params *filterParams) {
@@ -63,14 +61,10 @@ func filterRetrieveContent(source *goeland.Source, params *filterParams) {
 			continue
 		}
 		if !viper.GetBool("unsafe-no-sanitize-filter") {
-			entry.Content = policy.Sanitize(html)
+			entry.Content = policy.BodyPolicy.Sanitize(html)
 		} else {
 			entry.Content = html
 		}
 		source.Entries[index] = entry
 	}
-}
-
-func init() {
-	policy = bluemonday.UGCPolicy()
 }

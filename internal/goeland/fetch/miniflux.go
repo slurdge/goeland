@@ -13,6 +13,7 @@ import (
 
 	"github.com/slurdge/goeland/internal/goeland"
 	"github.com/slurdge/goeland/internal/goeland/i18n"
+	"github.com/slurdge/goeland/internal/goeland/policy"
 	"github.com/slurdge/goeland/log"
 	"github.com/spf13/viper"
 )
@@ -97,10 +98,10 @@ func fetchMiniflux(source *goeland.Source, url string, apiToken string, allowIns
 	for index, minifluxEntry := range miniflux.Entries {
 		entry := goeland.Entry{}
 		entry.Source = source
-		entry.Title = html.UnescapeString(policy.Sanitize(minifluxEntry.Title))
+		entry.Title = html.UnescapeString(policy.TitlePolicy.Sanitize(minifluxEntry.Title))
 		entry.Content = minifluxEntry.Content
 		if !viper.GetBool("unsafe-no-sanitize-filter") {
-			entry.Content = policy.Sanitize(entry.Content)
+			entry.Content = policy.BodyPolicy.Sanitize(entry.Content)
 		}
 		// the hash survives feed re-creations and instance migrations, unlike the numeric id
 		entry.UID = "miniflux-" + minifluxEntry.Hash

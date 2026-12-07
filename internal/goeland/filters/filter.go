@@ -15,6 +15,7 @@ import (
 	"github.com/slurdge/goeland/config"
 	"github.com/slurdge/goeland/internal/goeland"
 	"github.com/slurdge/goeland/internal/goeland/i18n"
+	"github.com/slurdge/goeland/internal/goeland/policy"
 	"github.com/slurdge/goeland/log"
 )
 
@@ -242,7 +243,7 @@ func filterReplace(source *goeland.Source, params *filterParams) {
 
 func filterSanitize(source *goeland.Source, params *filterParams) {
 	for i, entry := range source.Entries {
-		entry.Content = policy.Sanitize(entry.Content)
+		entry.Content = policy.BodyPolicy.Sanitize(entry.Content)
 		source.Entries[i] = entry
 	}
 }

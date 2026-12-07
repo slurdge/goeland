@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.30.0](https://github.com/slurdge/goeland/compare/v0.29.2...v0.30.0) (2026-12-07)
+
+
+### Features
+
+* add normalize filter ([3f68bf3](https://github.com/slurdge/goeland/commit/3f68bf3250540b8add0d31bc32d97b646f9ad35e))
+* add X-Mailer ([c8aabe2](https://github.com/slurdge/goeland/commit/c8aabe276fbddfd06ae64c1177dbf5c212528987))
+* try the signpath test signing ([180ddb2](https://github.com/slurdge/goeland/commit/180ddb26994ce5b57de3c7c867a666744684abcb))
+
+
+### Bug Fixes
+
+* better build files & reference to go mod ([7027ec1](https://github.com/slurdge/goeland/commit/7027ec153aba630f9f845a8be3da4a15ebc43031))
+* better build for docker & using go mod download ([28955a4](https://github.com/slurdge/goeland/commit/28955a4c1ea156a344875b4899f103c8d466e372))
+* close Miniflux mark-as-read response bodies ([5317185](https://github.com/slurdge/goeland/commit/53171857ee6bb22675da5e4f2f8422413bfe6468))
+* dependabot x graphql grouping ([e34ee8d](https://github.com/slurdge/goeland/commit/e34ee8d318e74c05f5b4cb013ddc167d28c523e3))
+* graphql version ([56376cb](https://github.com/slurdge/goeland/commit/56376cb92dedf904a662dc6df2c40c3db0cfa5dc))
+* thunderbird was displaying images too large ([f183d51](https://github.com/slurdge/goeland/commit/f183d51d622093b2c1865035924329c76a8a3f1c))
+* update go to 1.26 ([f1cd63c](https://github.com/slurdge/goeland/commit/f1cd63c3de0f9334b9106f9a588d2b0bb6d4ac66))
+* update go version for codeql ([45b9eae](https://github.com/slurdge/goeland/commit/45b9eaecab6a2ffde0335c0625d312108ad9666b))
+
 ## [0.29.2](https://github.com/slurdge/goeland/compare/v0.29.1...v0.29.2) (2026-08-30)
 
 

@@ -61,6 +61,7 @@ var filters = map[string]filter{
 	"toc":                {"Create a table of content entry for all the entries (optional: title, will use the Title as a link)", filterToc},
 	"limitwords":         {"Limit the number of words in the entry. Use limitwords(number).", filterLimitWords},
 	"reskip":             {"Skip entries whose titles match a regular expression. Use reskip(regex).", filterRESkip},
+	"normalize":          {"Normalize the header levels to be at a level. Use normalize(level), by default level is 3 as the titles are 2", filterNormalizeHeaders},
 }
 
 // GetFiltersHelp returns a string that contains help for all filters
@@ -194,6 +195,46 @@ func filterCombine(source *goeland.Source, params *filterParams) {
 		level, _ = strconv.Atoi(args[0])
 	}
 	filterDigestGeneric(source, level, true)
+}
+
+func headingLevel(tag string) int {
+	return int(tag[len(tag)-1] - '0') // last byte is guaranteed to be '1'..'6'
+}
+
+const headingPattern = `(?i)</?h[1-6]\b`
+
+var headingRe = regexp.MustCompile(headingPattern)
+
+func normalizeHeadings(content string, target int) string {
+	var present [7]bool
+	for _, tag := range headingRe.FindAllString(content, -1) {
+		present[headingLevel(tag)] = true
+	}
+
+	var mapping [7]int
+	rank := 0
+	for l := 1; l <= 6; l++ {
+		if present[l] {
+			mapping[l] = min(target+rank, 6)
+			rank++
+		}
+	}
+	return headingRe.ReplaceAllStringFunc(content, func(tag string) string {
+		return tag[:len(tag)-1] + strconv.Itoa(mapping[headingLevel(tag)])
+	})
+}
+
+func filterNormalizeHeaders(source *goeland.Source, params *filterParams) {
+
+	args := params.args
+	level := defaultHeaderLevel + 1
+	if len(args) > 0 {
+		level, _ = strconv.Atoi(args[0])
+	}
+	for i, entry := range source.Entries {
+		entry.Content = normalizeHeadings(entry.Content, level)
+		source.Entries[i] = entry
+	}
 }
 
 func getBaseURL(URL string) (string, error) {

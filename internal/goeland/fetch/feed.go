@@ -10,10 +10,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/microcosm-cc/bluemonday"
 	"github.com/mmcdole/gofeed"
 	"github.com/slurdge/goeland/internal/goeland"
 	"github.com/slurdge/goeland/internal/goeland/httpget"
+	"github.com/slurdge/goeland/internal/goeland/policy"
 	"github.com/slurdge/goeland/log"
 	"github.com/spf13/viper"
 )
@@ -22,8 +22,6 @@ const minContentLen = 10
 
 var linkRegExp *regexp.Regexp
 var newlineRegExp *regexp.Regexp
-
-var policy *bluemonday.Policy
 
 func fetchFeed(source *goeland.Source, feedLocation string, isFile bool, allowInsecure bool) error {
 	fp := gofeed.NewParser()
@@ -65,7 +63,7 @@ func fetchFeed(source *goeland.Source, feedLocation string, isFile bool, allowIn
 		entry := goeland.Entry{}
 		//order is important for title as Sanitize will escape
 		entry.Title = item.Title
-		entry.Title = policy.Sanitize(entry.Title)
+		entry.Title = policy.TitlePolicy.Sanitize(entry.Title)
 		entry.Title = html.UnescapeString(entry.Title)
 		contentLength := len(strings.TrimSpace(item.Content))
 		descriptionLength := len(strings.TrimSpace(item.Description))
@@ -75,7 +73,7 @@ func fetchFeed(source *goeland.Source, feedLocation string, isFile bool, allowIn
 			entry.Content = html.UnescapeString(item.Content)
 		}
 		if !viper.GetBool("unsafe-no-sanitize-filter") {
-			entry.Content = policy.Sanitize(entry.Content)
+			entry.Content = policy.BodyPolicy.Sanitize(entry.Content)
 		}
 		entry.UID = item.GUID
 		if item.PublishedParsed != nil {
@@ -130,7 +128,6 @@ func fetchFeed(source *goeland.Source, feedLocation string, isFile bool, allowIn
 }
 
 func init() {
-	policy = bluemonday.UGCPolicy()
 	linkRegExp = regexp.MustCompile(`((([A-Za-z]{3,9}:(?:\/\/)?)(?:[-;:&=\+\$,\w]+@)?[A-Za-z0-9.-]+|(?:www.|[-;:&=\+\$,\w]+@)[A-Za-z0-9.-]+)((?:\/[\+~%\/.\w-_]*)?\??(?:[-\+=&;%@.\w_]*)#?(?:[.\!\/\\w]*))?)`)
 	newlineRegExp = regexp.MustCompile(`\r?\n`)
 }

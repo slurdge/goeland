@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.30.1](https://github.com/slurdge/goeland/compare/v0.30.0...v0.30.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* inline pictures with go-simple-mail v2.17.0 ([63b12f2](https://github.com/slurdge/goeland/commit/63b12f26ae9767c199a970a3c396e19f099d0bc7))
+
 ## [0.30.0](https://github.com/slurdge/goeland/compare/v0.29.2...v0.30.0) (2026-12-07)
 
 

@@ -109,11 +109,14 @@ func init() {
 		return nil
 	}
 
-	//this one is needed because of incompatibility between latest golang and reddit
+	// Empty tls.Config{} was added for reddit. But as a side effect, it disables HTTP/1
+	// We force HTTP/2 again, in order to make it work with wordpress.com from datacenter.
+	// It should downgrade to HTTP/1 nicely. Hopefully reddit.com still works.
 	defaultClient = http.Client{
 		Transport: &http.Transport{
-			DialContext:     filterDialContext,
-			TLSClientConfig: &tls.Config{},
+			DialContext:       filterDialContext,
+			TLSClientConfig:   &tls.Config{},
+			ForceAttemptHTTP2: true,
 		},
 		CheckRedirect: checkRedirect,
 	}
@@ -123,6 +126,7 @@ func init() {
 			TLSClientConfig: &tls.Config{
 				InsecureSkipVerify: true,
 			},
+			ForceAttemptHTTP2: true,
 		},
 		CheckRedirect: checkRedirect,
 	}

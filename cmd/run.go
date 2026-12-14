@@ -266,7 +266,7 @@ func stringInSlice(str string, slice []string) bool {
 }
 
 func run(cmd *cobra.Command, args []string) {
-	log.Debugln("Running...")
+	log.Infof("Starting %s version %s", version.ProductName, version.Version)
 	config := viper.GetViper()
 
 	getSubString := func(root string, key string, tail string) string {

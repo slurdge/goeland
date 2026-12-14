@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.31.0](https://github.com/slurdge/goeland/compare/v0.30.1...v0.31.0) (2026-12-14)
+
+
+### Features
+
+* display version at start instead of "Running..." ([7eb35cd](https://github.com/slurdge/goeland/commit/7eb35cdb3465f5bc71ecdf377f638b4797fed60e))
+
+
+### Bug Fixes
+
+* enable HTTP/2 for wordpress.com ([b21954e](https://github.com/slurdge/goeland/commit/b21954e4140ea634c0039ae184fb47027150a960))
+
 ## [0.30.1](https://github.com/slurdge/goeland/compare/v0.30.0...v0.30.1) (2026-12-07)
 
 

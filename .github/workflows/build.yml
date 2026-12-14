@@ -9,12 +9,27 @@ on:
       - "v*"
   pull_request:
     branches: [ master ]
-  
+
   workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # Cancel superseded runs on branches/PRs, never on release tags.
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 
 jobs:
 
-  build:
+  # Computed once so every binary carries the same build date.
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      build_date: ${{ steps.vars.outputs.build_date }}
+    steps:
+    - name: Get build date
+      id: vars
+      run: echo "build_date=$(date +'%Y%m%d%H%M%S')" >> "$GITHUB_OUTPUT"
+
+  test:
     runs-on: ubuntu-latest
     steps:
     - name: Checkout
@@ -24,12 +39,7 @@ jobs:
       uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
       with:
         go-version-file: go.mod
-        
-    - name: Setup Python
-      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-      with:
-        python-version-file: .python-version
-    
+
     - name: Download & verify Go modules
       run: |
         go mod download
@@ -38,43 +48,100 @@ jobs:
     - name: Test
       run: go test ./...
 
-    - name: Get version
-      id: vars
+  build:
+    name: build (${{ matrix.goos }}/${{ matrix.goarch }})
+    needs: prepare
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { goos: linux,   goarch: "386" }
+          - { goos: linux,   goarch: amd64 }
+          - { goos: linux,   goarch: arm }
+          - { goos: linux,   goarch: arm64 }
+          - { goos: darwin,  goarch: amd64 }
+          - { goos: darwin,  goarch: arm64 }
+          - { goos: windows, goarch: amd64 }
+          - { goos: windows, goarch: "386" }
+    env:
+      GOOS: ${{ matrix.goos }}
+      GOARCH: ${{ matrix.goarch }}
+      # Static binaries for every target, like the Docker image.
+      CGO_ENABLED: "0"
+    steps:
+    - name: Checkout
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+
+    # setup-go's cache key ignores GOOS/GOARCH: hashing this file into it
+    # gives each target its own cache of compiled dependencies.
+    # Excluded from git so the binaries are not stamped vcs.modified=true.
+    - name: Cache key for target
       run: |
-        echo "BUILD_DATE=$(date +'%Y%m%d%H%M%S')" >> $GITHUB_ENV
-        echo "GIT_COMMIT=$(git rev-parse HEAD)" >> $GITHUB_ENV
-        echo "GIT_TAG=$(git describe --tags --abbrev=0)" >> $GITHUB_ENV
+        echo "${GOOS}/${GOARCH}" > .go-cache-target
+        echo ".go-cache-target" >> .git/info/exclude
+
+    - name: Setup Golang
+      uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      with:
+        go-version-file: go.mod
+        cache-dependency-path: |
+          go.sum
+          .go-cache-target
+
+    - name: Download & verify Go modules
+      run: |
+        go mod download
+        go mod verify
 
     - name: Build
       env:
         IMGUR_CLIENT_ID: ${{ secrets.IMGUR_CLIENT_ID }}
-      run: >-
-        python3 gox.py 
-        -osarch="linux/386 linux/amd64 linux/arm linux/arm64 darwin/amd64 darwin/arm64 windows/amd64 windows/386" 
-        -output "build/{{.Dir}}_{{.OS}}_{{.Arch}}" 
-        -ldflags "-w -s -X github.com/slurdge/goeland/version.GitCommit=$GIT_COMMIT -X github.com/slurdge/goeland/version.BuildDate=$BUILD_DATE -X github.com/slurdge/goeland/internal/goeland/fetch.clientID=$IMGUR_CLIENT_ID"
+        BUILD_DATE: ${{ needs.prepare.outputs.build_date }}
+      run: |
+        GIT_COMMIT=$(git rev-parse HEAD)
+        OUT="build/goeland_${GOOS}_${GOARCH}"
+        if [ "$GOOS" = "windows" ]; then OUT="$OUT.exe"; fi
+        go build -o "$OUT" \
+          -ldflags "-w -s -X github.com/slurdge/goeland/version.GitCommit=$GIT_COMMIT -X github.com/slurdge/goeland/version.BuildDate=$BUILD_DATE -X github.com/slurdge/goeland/internal/goeland/fetch.clientID=$IMGUR_CLIENT_ID"
+        ls -l build
 
-# Commented out because
-# MacOS seems unsupported
-# False positive with Antivirus
-#    - name: Run UPX
-#      uses: crazy-max/ghaction-upx@v3
-#      with:
-#        version: latest
-#        files: |
-#          ./build/*
-#        args: -q --lzma --best
+    - name: Upload binary
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      with:
+        name: build-${{ matrix.goos }}-${{ matrix.goarch }}
+        path: build/*
+        if-no-files-found: error
+
+  # Gather all binaries into the single "Build" artifact (does not wait for tests).
+  collect:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+    - name: Merge artifacts
+      uses: actions/upload-artifact/merge@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+      with:
+        name: Build
+        pattern: build-*
+        delete-merged: true
+
+  # Only publish a release when the tests passed too.
+  release:
+    needs: [ test, collect ]
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # to publish the release
+      actions: read     # to download this run's artifact
+    steps:
+    - name: Download binaries
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: gh run download ${{ github.run_id }} --repo ${{ github.repository }} --name Build --dir build
 
     - name: Release
       uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3
-      if: startsWith(github.ref, 'refs/tags/')
       with:
         append_body: true
         files: |
           ./build/*
-
-    - name: Archive build
-      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-      with:
-        name: Build
-        path: build

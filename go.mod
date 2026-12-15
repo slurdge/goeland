@@ -16,7 +16,7 @@ require (
 	github.com/vanng822/go-premailer v1.38.0
 	github.com/vorlif/spreak v1.0.0
 	github.com/xhit/go-simple-mail/v2 v2.17.0
-	go.etcd.io/bbolt v1.5.0
+	go.etcd.io/bbolt v1.5.1
 	golang.org/x/text v0.44.0
 )
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.32.0](https://github.com/slurdge/goeland/compare/v0.31.0...v0.32.0) (2026-12-22)
+
+
+### Features
+
+* allow to specify your own title for tocs ([eeefb5f](https://github.com/slurdge/goeland/commit/eeefb5fac7a4abd1c08e9a3412c7d9c7bb089319))
+
 ## [0.31.0](https://github.com/slurdge/goeland/compare/v0.30.1...v0.31.0) (2026-12-14)
 
 

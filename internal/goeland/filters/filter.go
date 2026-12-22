@@ -347,8 +347,12 @@ func filterToc(source *goeland.Source, params *filterParams) {
 	}
 	toc := goeland.Entry{}
 	args := params.args
-	if len(args) > 0 && strings.ToLower(args[0]) == "title" {
-		toc.Title = fmt.Sprintf(`<a href="%s">%s</a>`, source.URL, source.Title)
+	if len(args) > 0 {
+		if strings.ToLower(args[0]) == "title" {
+			toc.Title = fmt.Sprintf(`<a href="%s">%s</a>`, source.URL, source.Title)
+		} else {
+			toc.Title = args[0]
+		}
 	} else {
 		toc.Title = i18n.Tf("Table of Content for %s", source.Title)
 	}
